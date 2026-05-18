@@ -15,11 +15,39 @@ import WorkIcon from "@mui/icons-material/Work";
 
 // SSG : Static Site Generation 
 
+import dbConnect from "@/lib/db";
+import User from "@/models/User";
+
 async function getUserProfile() {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_APIURL}/users/1`, {
-    cache: "force-cache"
-  });
-  return res.json();
+  try {
+    await dbConnect();
+    let developer = await User.findOne({ role: "admin" });
+    if (!developer) {
+      return {
+        name: "Leanne Graham",
+        email: "Sincere@april.biz",
+        website: "hildegard.org",
+        address: { city: "Gwenborough" },
+        company: { name: "Romaguera-Crona" },
+      };
+    }
+    return {
+      name: developer.name,
+      email: developer.email,
+      website: developer.website,
+      address: { city: developer.city },
+      company: { name: developer.companyName },
+    };
+  } catch (err) {
+    console.error("About database query error:", err);
+    return {
+      name: "Leanne Graham",
+      email: "Sincere@april.biz",
+      website: "hildegard.org",
+      address: { city: "Gwenborough" },
+      company: { name: "Romaguera-Crona" },
+    };
+  }
 }
 
 const skills = [
@@ -165,7 +193,7 @@ export default async function AboutPage() {
       {/* ISR Indicator */}
       <Box sx={{ mt: 6, textAlign: "center" }}>
         <Typography variant="caption" color="text.secondary">
-          Data fetched from JSONPlaceholder API · Last rendered: {new Date().toLocaleString()}
+          Data fetched from MongoDB Atlas & Next API · Last rendered: {new Date().toLocaleString()}
         </Typography>
       </Box>
     </Container>

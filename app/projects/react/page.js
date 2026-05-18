@@ -14,12 +14,25 @@ import { LinkButton } from "../../components/LinkComponents";
 
 
 
+import dbConnect from "@/lib/db";
+import Project from "@/models/Project";
+
 async function getReactProjects() {
-  const res = await fetch(
-    `${process.env.NEXT_PUBLIC_APIURL}/posts?userId=1`,
-    { cache: "no-store" }
-  );
-  return res.json();
+  try {
+    await dbConnect();
+    let projects = await Project.find({ category: "react" }).sort({ id: 1 });
+    if (projects.length === 0) {
+      return [
+        { id: 1, title: "E-Commerce Dashboard (Mock)", body: "Dashboard build (Database not seeded yet)", category: "react", tags: ["React"], strategy: "SSR", color: "#61dafb", userId: 1 },
+      ];
+    }
+    return JSON.parse(JSON.stringify(projects));
+  } catch (err) {
+    console.error("React projects database query error:", err);
+    return [
+      { id: 1, title: "E-Commerce Dashboard (Mock)", body: "Dashboard build (Database not seeded yet)", category: "react", tags: ["React"], strategy: "SSR", color: "#61dafb", userId: 1 },
+    ];
+  }
 }
 
 export default async function ReactProjectsPage() {
@@ -115,7 +128,7 @@ export default async function ReactProjectsPage() {
 
       <Box sx={{ mt: 4, textAlign: "center" }}>
         <Typography variant="caption" color="text.secondary">
-          {projects.length} projects fetched via SSR from JSONPlaceholder API
+          {projects.length} projects fetched via SSR from MongoDB Atlas & Next API
         </Typography>
       </Box>
     </Container>

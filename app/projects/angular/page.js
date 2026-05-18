@@ -15,12 +15,25 @@ import { LinkButton, LinkCardAction } from "../../components/LinkComponents";
 // ISR: revalidate every 30 seconds
 export const revalidate = 30;
 
+import dbConnect from "@/lib/db";
+import Project from "@/models/Project";
+
 async function getAngularProjects() {
-  const res = await fetch(
-    "https://jsonplaceholder.typicode.com/posts?userId=2",
-    { next: { revalidate: 30 } }
-  );
-  return res.json();
+  try {
+    await dbConnect();
+    let projects = await Project.find({ category: "angular" }).sort({ id: 1 });
+    if (projects.length === 0) {
+      return [
+        { id: 11, title: "Enterprise Inventory Manager (Mock)", body: "Inventory system (Database not seeded yet)", category: "angular", tags: ["Angular"], strategy: "ISR", color: "#dd0031", userId: 1 },
+      ];
+    }
+    return JSON.parse(JSON.stringify(projects));
+  } catch (err) {
+    console.error("Angular projects database query error:", err);
+    return [
+      { id: 11, title: "Enterprise Inventory Manager (Mock)", body: "Inventory system (Database not seeded yet)", category: "angular", tags: ["Angular"], strategy: "ISR", color: "#dd0031", userId: 1 },
+    ];
+  }
 }
 
 export default async function AngularProjectsPage() {
@@ -121,7 +134,7 @@ export default async function AngularProjectsPage() {
 
       <Box sx={{ mt: 4, textAlign: "center" }}>
         <Typography variant="caption" color="text.secondary">
-          {projects.length} projects fetched via ISR from JSONPlaceholder API
+          {projects.length} projects fetched via ISR from MongoDB Atlas & Next API
         </Typography>
       </Box>
     </Container>

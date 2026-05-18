@@ -11,35 +11,51 @@ import Chip from "@mui/material/Chip";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { LinkCardAction } from "../components/LinkComponents";
 
-const categories = [
-  {
-    title: "React Projects",
-    description:
-      "Modern, performant applications built with React and its ecosystem. These projects demonstrate SSR rendering.",
-    href: "/projects/react",
-    color: "#61dafb",
-    count: 10,
-    strategy: "SSR",
-    tags: ["React", "Redux", "Hooks", "Next.js"],
-  },
-  {
-    title: "Angular Projects",
-    description:
-      "Enterprise-grade applications built with Angular framework. These projects demonstrate ISR rendering.",
-    href: "/projects/angular",
-    color: "#dd0031",
-    count: 10,
-    strategy: "ISR",
-    tags: ["Angular", "RxJS", "NgRx", "TypeScript"],
-  },
-];
+import dbConnect from "@/lib/db";
+import Project from "@/models/Project";
 
-export default function ProjectsPage() {
+async function getProjectCounts() {
+  try {
+    await dbConnect();
+    const reactCount = await Project.countDocuments({ category: "react" });
+    const angularCount = await Project.countDocuments({ category: "angular" });
+    return { reactCount, angularCount };
+  } catch (err) {
+    console.error("Failed to fetch project counts from MongoDB:", err);
+    return { reactCount: 5, angularCount: 5 }; // Resilient fallback
+  }
+}
+
+export default async function ProjectsPage() {
+  const { reactCount, angularCount } = await getProjectCounts();
+
+  const categories = [
+    {
+      title: "React Projects",
+      description:
+        "Modern, performant applications built with React and its ecosystem. These projects demonstrate SSR rendering.",
+      href: "/projects/react",
+      color: "#61dafb",
+      count: reactCount,
+      strategy: "SSR",
+      tags: ["React", "Redux", "Hooks", "Next.js"],
+    },
+    {
+      title: "Angular Projects",
+      description:
+        "Enterprise-grade applications built with Angular framework. These projects demonstrate ISR rendering.",
+      href: "/projects/angular",
+      color: "#dd0031",
+      count: angularCount,
+      strategy: "ISR",
+      tags: ["Angular", "RxJS", "NgRx", "TypeScript"],
+    },
+  ];
   return (
     <Container maxWidth="md">
       {/* Strategy Badge */}
       <Box sx={{ display: "flex", justifyContent: "center", mb: 2, mt: 2 }}>
-        <span className="strategy-badge strategy-ssg">⚡ SSG — Static Site Generation</span>
+        <span className="strategy-badge strategy-ssr">🌐 SSR — Server-Side Rendered</span>
       </Box>
 
       <Box sx={{ textAlign: "center", mb: 6, mt: 2 }} className="animate-in">
